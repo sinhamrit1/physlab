@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — PhysLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-title" href="index.html">PhysLab <span>notebook / rev 2026.12</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="purpose.html">Purpose</a>
+        <a href="simulations.html">Simulations</a>
+        <a href="notes.html">Notes</a>
+        <a href="about.html" aria-current="page">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <span class="kicker">04 / About</span>
+    <h1>About PhysLab</h1>
+    <p>
+      PhysLab is a personal static website built with plain HTML, CSS, and vanilla JavaScript. It is written by an undergraduate Engineering Physics student to keep interactive versions of classic numerical problems in one place.
+    </p>
+
+    <h2>Technical stack</h2>
+    <ul>
+      <li><strong>Markup &amp; style:</strong> Five static HTML files sharing one stylesheet (<code>css/style.css</code>).</li>
+      <li><strong>Simulations:</strong> Direct HTML5 <code>&lt;canvas&gt;</code> rendering in <code>js/exoplanet.js</code>, <code>js/pendulum.js</code>, and <code>js/quantum.js</code>.</li>
+      <li><strong>Typesetting:</strong> KaTeX on <code>notes.html</code> only; every other page loads zero JavaScript libraries.</li>
+      <li><strong>Hosting:</strong> Designed to drop straight onto GitHub Pages or Netlify with no build step.</li>
+    </ul>
+
+    <h2>File layout</h2>
+    <p>
+      If you want to fork, edit, or reuse any of the simulations, each module is independent:
+    </p>
+    <div class="eq-block" style="text-align: left; font-family: var(--mono); font-size: 0.82rem; line-height: 1.7;">
+physlab/<br />
+├── index.html &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Landing page &amp; index<br />
+├── purpose.html &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Goals &amp; known approximations<br />
+├── simulations.html &nbsp;# Interactive lab (3 tabs)<br />
+├── notes.html &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Equations &amp; numerical methods<br />
+├── about.html &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# This page<br />
+├── 404.html &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Fallback page for GitHub Pages<br />
+├── css/style.css &nbsp;&nbsp;&nbsp;&nbsp;# Shared stylesheet<br />
+└── js/<br />
+&nbsp;&nbsp;&nbsp;&nbsp;├── exoplanet.js<br />
+&nbsp;&nbsp;&nbsp;&nbsp;├── pendulum.js<br />
+&nbsp;&nbsp;&nbsp;&nbsp;└── quantum.js
+    </div>
+
+    <h2>Contact &amp; updates</h2>
+    <p>
+      You can update this section with your own GitHub username, repository link, or email address directly in <code>about.html</code>. If you spot a numerical bug or want to suggest another simulation, open an issue on the repository where this site is hosted.
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>PhysLab — static HTML, CSS &amp; canvas JavaScript. No tracking, no build step.</span>
+      <span><a href="notes.html">Numerical methods</a> · <a href="about.html">Source &amp; contact</a></span>
+    </div>
+  </footer>
+</body>
+</html>

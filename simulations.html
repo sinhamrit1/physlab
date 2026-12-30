@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulations — PhysLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-title" href="index.html">PhysLab <span>notebook / rev 2026.12</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="purpose.html">Purpose</a>
+        <a href="simulations.html" aria-current="page">Simulations</a>
+        <a href="notes.html">Notes</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container wide">
+    <span class="kicker">02 / Simulations</span>
+    <h1>Interactive laboratory</h1>
+    <p class="lede" style="max-width: 720px;">
+      Pick an experiment below. All sliders update the running numerical solver immediately. Equations and known approximations are documented on the <a href="notes.html">Notes</a> page.
+    </p>
+
+    <div class="sim-tabs" role="tablist" aria-label="Physics simulations">
+      <button class="sim-tab" role="tab" aria-selected="true" aria-controls="panel-exoplanet" data-tab="exoplanet">01. Exoplanet Transit</button>
+      <button class="sim-tab" role="tab" aria-selected="false" aria-controls="panel-pendulum" data-tab="pendulum">02. Double Pendulum</button>
+      <button class="sim-tab" role="tab" aria-selected="false" aria-controls="panel-quantum" data-tab="quantum">03. Quantum Barrier</button>
+    </div>
+
+    <!-- 01. EXOPLANET TRANSIT -->
+    <section id="panel-exoplanet" class="sim-panel active" role="tabpanel">
+      <div class="sim-grid">
+        <div class="figure-stack">
+          <div class="canvas-frame dark">
+            <canvas id="exo-sky-canvas" width="720" height="300"></canvas>
+            <div class="fig-caption">
+              <span>Fig 1a. Sky-plane projection (linear limb darkening)</span>
+              <span id="exo-phase-label">Phase φ = 0.000</span>
+            </div>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="exo-curve-canvas" width="720" height="220"></canvas>
+            <div class="fig-caption">
+              <span>Fig 1b. Normalized stellar flux vs. orbital phase</span>
+              <span>Solid: model · Dots: noisy sample</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="controls-panel">
+          <h3>Parameters</h3>
+          <div class="control-group">
+            <div class="control-label"><span>Planet radius (Rₚ / R⋆)</span><span id="exo-rp-val">0.12</span></div>
+            <input type="range" id="exo-rp" min="0.04" max="0.28" step="0.01" value="0.12" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Semi-major axis (a / R⋆)</span><span id="exo-a-val">3.6</span></div>
+            <input type="range" id="exo-a" min="1.8" max="6.0" step="0.1" value="3.6" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Inclination i (deg)</span><span id="exo-inc-val">84.0°</span></div>
+            <input type="range" id="exo-inc" min="70" max="90" step="0.2" value="84.0" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Limb darkening u</span><span id="exo-ld-val">0.60</span></div>
+            <input type="range" id="exo-ld" min="0" max="1" step="0.05" value="0.60" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Photometric noise (ppm)</span><span id="exo-noise-val">600</span></div>
+            <input type="range" id="exo-noise" min="0" max="3000" step="100" value="600" />
+          </div>
+
+          <div class="control-actions">
+            <button class="btn primary" id="exo-toggle">Pause</button>
+            <button class="btn" id="exo-preset-hj">Hot Jupiter</button>
+            <button class="btn" id="exo-preset-grazing">Grazing</button>
+            <button class="btn" id="exo-preset-earth">Small</button>
+          </div>
+
+          <div class="readouts">
+            <div class="readout-item">
+              <span class="label">Impact param b</span>
+              <span class="value" id="exo-out-b">0.38</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">Transit depth</span>
+              <span class="value" id="exo-out-depth">1.74%</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">Current flux</span>
+              <span class="value" id="exo-out-flux">1.0000</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">Geometry</span>
+              <span class="value" id="exo-out-geom">Full transit</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 02. DOUBLE PENDULUM -->
+    <section id="panel-pendulum" class="sim-panel" role="tabpanel">
+      <div class="sim-grid">
+        <div class="figure-stack">
+          <div class="canvas-frame">
+            <canvas id="pend-main-canvas" width="720" height="360"></canvas>
+            <div class="fig-caption">
+              <span>Fig 2a. Real-space trajectory (RK4 integration)</span>
+              <span>Ink blue: primary · Rust: twin (+0.001 rad)</span>
+            </div>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="pend-phase-canvas" width="720" height="200"></canvas>
+            <div class="fig-caption">
+              <span id="pend-phase-title">Fig 2b. Phase space (θ₂ vs. ω₂)</span>
+              <span id="pend-time-label">t = 0.00 s</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="controls-panel">
+          <h3>Parameters</h3>
+          <div class="control-group">
+            <div class="control-label"><span>Initial θ₁ (deg)</span><span id="pend-th1-val">120°</span></div>
+            <input type="range" id="pend-th1" min="20" max="175" step="1" value="120" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Initial θ₂ (deg)</span><span id="pend-th2-val">110°</span></div>
+            <input type="range" id="pend-th2" min="20" max="175" step="1" value="110" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Mass ratio m₂ / m₁</span><span id="pend-m-val">1.0</span></div>
+            <input type="range" id="pend-m" min="0.2" max="3.0" step="0.1" value="1.0" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Length ratio L₂ / L₁</span><span id="pend-l-val">1.0</span></div>
+            <input type="range" id="pend-l" min="0.4" max="1.6" step="0.1" value="1.0" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Gravity g (m/s²)</span><span id="pend-g-val">9.81</span></div>
+            <input type="range" id="pend-g" min="1.6" max="20" step="0.1" value="9.81" />
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="pend-twin" checked />
+            <span>Compare twin (Δθ₂ = 0.001 rad)</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="pend-phase-sel" />
+            <span>Plot θ₁ vs. ω₁ instead of θ₂ vs. ω₂</span>
+          </label>
+
+          <div class="control-actions">
+            <button class="btn primary" id="pend-toggle">Pause</button>
+            <button class="btn" id="pend-reset">Reset</button>
+          </div>
+
+          <div class="readouts">
+            <div class="readout-item">
+              <span class="label">Total E</span>
+              <span class="value" id="pend-out-e">0.00 J</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">Drift |ΔE/E₀|</span>
+              <span class="value" id="pend-out-drift">0.000%</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">Twin |Δθ₂|</span>
+              <span class="value" id="pend-out-div">0.001 rad</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">Step Δt</span>
+              <span class="value">0.004 s</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 03. QUANTUM BARRIER -->
+    <section id="panel-quantum" class="sim-panel" role="tabpanel">
+      <div class="sim-grid">
+        <div class="figure-stack">
+          <div class="canvas-frame">
+            <canvas id="qm-canvas" width="720" height="390"></canvas>
+            <div class="fig-caption">
+              <span>Fig 3. Probability density |ψ(x,t)|² (ink blue) &amp; potential barrier V(x) (shaded)</span>
+              <span id="qm-time-label">t = 0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="controls-panel">
+          <h3>Parameters (ħ = m = 1)</h3>
+          <div class="control-group">
+            <div class="control-label"><span>Packet momentum k₀</span><span id="qm-k0-val">5.2</span></div>
+            <input type="range" id="qm-k0" min="2.5" max="9.0" step="0.1" value="5.2" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Barrier height V₀</span><span id="qm-v0-val">14.0</span></div>
+            <input type="range" id="qm-v0" min="0" max="35" step="0.5" value="14.0" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Barrier width w</span><span id="qm-w-val">1.0</span></div>
+            <input type="range" id="qm-w" min="0.2" max="2.5" step="0.1" value="1.0" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Packet width σ</span><span id="qm-sig-val">1.1</span></div>
+            <input type="range" id="qm-sig" min="0.5" max="2.2" step="0.1" value="1.1" />
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="qm-show-re" />
+            <span>Overlay Re(ψ)</span>
+          </label>
+
+          <div class="control-actions">
+            <button class="btn primary" id="qm-toggle">Pause</button>
+            <button class="btn" id="qm-reset">Launch again</button>
+          </div>
+
+          <div class="readouts">
+            <div class="readout-item">
+              <span class="label">Packet E = k₀²/2</span>
+              <span class="value" id="qm-out-e">13.52</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">Reflected R</span>
+              <span class="value" id="qm-out-r">0.0%</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">Transmitted T</span>
+              <span class="value" id="qm-out-t">0.0%</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">Plane-wave T</span>
+              <span class="value" id="qm-out-tan">—</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>PhysLab — static HTML, CSS &amp; canvas JavaScript. No tracking, no build step.</span>
+      <span><a href="notes.html">Numerical methods</a> · <a href="about.html">Source &amp; contact</a></span>
+    </div>
+  </footer>
+
+  <script src="js/exoplanet.js"></script>
+  <script src="js/pendulum.js"></script>
+  <script src="js/quantum.js"></script>
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.sim-tab');
+      const panels = document.querySelectorAll('.sim-panel');
+      function activate(name) {
+        tabs.forEach(t => {
+          const active = t.dataset.tab === name;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach(p => {
+          p.classList.toggle('active', p.id === 'panel-' + name);
+        });
+      }
+      tabs.forEach(t => {
+        t.addEventListener('click', () => {
+          activate(t.dataset.tab);
+          history.replaceState(null, '', '#' + t.dataset.tab);
+        });
+      });
+      const hash = location.hash.replace('#', '');
+      if (['exoplanet', 'pendulum', 'quantum'].includes(hash)) {
+        activate(hash);
+      }
+    })();
+  </script>
+</body>
+</html>

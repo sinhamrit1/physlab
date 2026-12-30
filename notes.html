@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes &amp; Derivations — PhysLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-title" href="index.html">PhysLab <span>notebook / rev 2026.12</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="purpose.html">Purpose</a>
+        <a href="simulations.html">Simulations</a>
+        <a href="notes.html" aria-current="page">Notes</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <span class="kicker">03 / Notes</span>
+    <h1>Equations and numerical methods</h1>
+    <p class="lede">
+      Brief derivations and discretization choices corresponding directly to the code in <code>js/exoplanet.js</code>, <code>js/pendulum.js</code>, and <code>js/quantum.js</code>.
+    </p>
+
+    <h2>1. Exoplanet Transit Light Curve</h2>
+    <p>
+      For a planet of radius $R_p$ orbiting a star of radius $R_\star$ at semi-major axis $a$ and inclination $i$, the projected sky-plane separation between centers at orbital phase $\phi$ is:
+    </p>
+    <div class="eq-block">
+      $$d(\phi) = a \sqrt{\sin^2\phi + \cos^2 i \cos^2\phi}$$
+    </div>
+    <p>
+      The impact parameter at mid-transit ($\phi = 0$) is $b = (a/R_\star)\cos i$. A full transit occurs when $b &lt; 1 - R_p/R_\star$; a grazing transit occurs between $1 - R_p/R_\star$ and $1 + R_p/R_\star$.
+    </p>
+    <p>
+      Without limb darkening, the maximum flux dip equals the area ratio $(R_p/R_\star)^2$. With linear limb darkening, the specific intensity decreases toward the stellar limb as:
+    </p>
+    <div class="eq-block">
+      $$I(\mu) = I_0 \bigl[1 - u(1 - \mu)\bigr], \qquad \mu = \sqrt{1 - (r/R_\star)^2}$$
+    </div>
+    <p>
+      In <code>exoplanet.js</code>, the blocked flux is estimated by sampling a grid across the planetary disk whenever the planet passes in front of the star ($\cos\phi &gt; 0$).
+    </p>
+
+    <h2>2. Double Pendulum (RK4)</h2>
+    <p>
+      With rod lengths $L_1, L_2$, bob masses $m_1, m_2$, and angles $\theta_1, \theta_2$ measured from the downward vertical, the Lagrangian is $\mathcal{L} = T - V$. Applying the Euler–Lagrange equations and setting $\Delta = \theta_1 - \theta_2$ gives the coupled angular accelerations:
+    </p>
+    <div class="eq-block">
+      $$\ddot{\theta}_1 = \frac{-g(2m_1+m_2)\sin\theta_1 - m_2 g\sin(\theta_1-2\theta_2) - 2\sin\Delta\, m_2\bigl(\dot{\theta}_2^2 L_2 + \dot{\theta}_1^2 L_1\cos\Delta\bigr)}{L_1\bigl(2m_1 + m_2 - m_2\cos 2\Delta\bigr)}$$
+    </div>
+    <div class="eq-block">
+      $$\ddot{\theta}_2 = \frac{2\sin\Delta\bigl(\dot{\theta}_1^2 L_1(m_1+m_2) + g(m_1+m_2)\cos\theta_1 + \dot{\theta}_2^2 L_2 m_2\cos\Delta\bigr)}{L_2\bigl(2m_1 + m_2 - m_2\cos 2\Delta\bigr)}$$
+    </div>
+    <p>
+      The system is written as four first-order ODEs for $(\theta_1, \omega_1, \theta_2, \omega_2)$ and integrated with classical fourth-order Runge–Kutta (RK4) using sub-stepping each animation frame so the local truncation error stays small. Total mechanical energy $E = T + V$ is tracked against its initial value $E_0$.
+    </p>
+
+    <h2>3. 1D Quantum Barrier (Staggered FDTD)</h2>
+    <p>
+      Setting $\hbar = m = 1$, the time-dependent Schrödinger equation splits into real and imaginary parts $\psi(x,t) = \psi_R(x,t) + i\psi_I(x,t)$:
+    </p>
+    <div class="eq-block">
+      $$\frac{\partial \psi_R}{\partial t} = -\frac{1}{2}\frac{\partial^2 \psi_I}{\partial x^2} + V(x)\psi_I, \qquad \frac{\partial \psi_I}{\partial t} = \frac{1}{2}\frac{\partial^2 \psi_R}{\partial x^2} - V(x)\psi_R$$
+    </div>
+    <p>
+      In a leapfrog (staggered) finite-difference update, $\psi_R$ is updated at integer steps and $\psi_I$ at half-integer steps. Using spatial step $\Delta x$ and time step $\Delta t$, the update is stable provided $\Delta t &lt; \Delta x^2 / (1 + \Delta x^2 V_{\max}/2)$ (up to a factor depending on the discrete Laplacian bound).
+    </p>
+    <p>
+      Reflection $R$ and transmission $T$ are computed by integrating $|\psi|^2$ on the left and right sides of the barrier. For comparison, the panel also shows the stationary plane-wave transmission estimate for a rectangular barrier of height $V_0$ and width $w$ at mean energy $E = k_0^2 / 2$:
+    </p>
+    <div class="eq-block">
+      $$T_{\text{plane}}(E &lt; V_0) = \left[1 + \frac{V_0^2 \sinh^2(\kappa w)}{4E(V_0 - E)}\right]^{-1}, \qquad \kappa = \sqrt{2(V_0 - E)}$$
+    </div>
+    <p>
+      Because a localized Gaussian wave packet contains a spread of momenta around $k_0$, the simulated transmission $T$ smooths out the sharp resonance peaks of the plane-wave formula.
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>PhysLab — static HTML, CSS &amp; canvas JavaScript. No tracking, no build step.</span>
+      <span><a href="notes.html">Numerical methods</a> · <a href="about.html">Source &amp; contact</a></span>
+    </div>
+  </footer>
+</body>
+</html>

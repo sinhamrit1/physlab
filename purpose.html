@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Purpose — PhysLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-title" href="index.html">PhysLab <span>notebook / rev 2026.12</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="purpose.html" aria-current="page">Purpose</a>
+        <a href="simulations.html">Simulations</a>
+        <a href="notes.html">Notes</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <span class="kicker">01 / Purpose</span>
+    <h1>Why build another simulation page?</h1>
+    <p class="meta-line">Last updated: December 2026</p>
+
+    <p>
+      Most undergraduate physics courses hand you a clean closed-form equation, sketch one representative curve on the board, and move on. That works well for building intuition in simple cases, yet it hides the exact parts that are easiest to misunderstand: how quickly a limb-darkened transit curve loses its flat bottom as inclination drops, why two identical double pendulums drift apart in a few seconds, or how a finite wave packet splits across a barrier whose height matches its kinetic energy.
+    </p>
+
+    <p>
+      PhysLab started as a small notebook of browser-based experiments to make those transitions visible in real time. Instead of spinning up a Jupyter notebook every time I want to poke a parameter, each system lives on a single page with only the sliders that actually change the physics.
+    </p>
+
+    <h2>Who it is for</h2>
+    <ul>
+      <li><strong>Students</strong> revising classical mechanics, quantum mechanics, or introductory astrophysics who want to test limiting cases by hand.</li>
+      <li><strong>Club demos and outreach</strong> where a laptop and a browser tab are easier to set up than a local Python environment.</li>
+      <li><strong>Anyone reading the code</strong> who wants to see how RK4 or a staggered FDTD Schrödinger update translates from textbook notation into roughly 150 lines of readable JavaScript.</li>
+    </ul>
+
+    <h2>What it deliberately leaves out</h2>
+    <p>
+      These are pedagogical approximations, not research codes. The numerical limits are kept visible on purpose:
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Simulation</th>
+          <th>Simplification</th>
+          <th>Where it breaks down</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Exoplanet transit</td>
+          <td>Circular orbit, linear limb darkening, numerical grid overlap for the flux dip.</td>
+          <td>Eccentric orbits, quadratic darkening laws, and grazing-ingress precision at extreme radius ratios.</td>
+        </tr>
+        <tr>
+          <td>Double pendulum</td>
+          <td>Point masses, rigid massless rods, fixed time step RK4 (not symplectic).</td>
+          <td>Over very long runs, small energy drift accumulates—watch the ΔE readout to see it happen.</td>
+        </tr>
+        <tr>
+          <td>Quantum barrier</td>
+          <td>1D grid with simple damping near the walls rather than exact transparent boundary conditions.</td>
+          <td>Very wide or fast packets still show minor reflections if they reach the edges of the box.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note-box rust">
+      <p><strong>Planned additions.</strong> If this notebook grows, the next useful modules would be a coupled oscillator chain (normal modes vs. beating), a 2D orbital propagator comparing Euler and Velocity Verlet, and a simple hydrogen radial wavefunction plotter.</p>
+    </div>
+
+    <div class="btn-row">
+      <a class="btn primary" href="simulations.html">Try the simulations</a>
+      <a class="btn" href="notes.html">See the equations</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>PhysLab — static HTML, CSS &amp; canvas JavaScript. No tracking, no build step.</span>
+      <span><a href="notes.html">Numerical methods</a> · <a href="about.html">Source &amp; contact</a></span>
+    </div>
+  </footer>
+</body>
+</html>
